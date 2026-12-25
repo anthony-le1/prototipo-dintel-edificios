@@ -1,0 +1,22 @@
+# Estado de Dintel
+
+> Léelo al iniciar y actualízalo al terminar cada tarea. Lo marcado como hecho **existe y funciona**.
+
+**Última actualización:** 2026-12-25
+**Fase actual:** cimientos escritos. La construcción no ha empezado.
+
+## Hecho ✅
+
+- Prototipo visual en `docs/prototipo/`, con agente de WhatsApp de demostración.
+- Reglas críticas en `docs/sql/reglas.sql` y sus pruebas, ejecutadas en PostgreSQL 16.
+- README y documentos: base de datos, decisiones, seguridad, cumplimiento, IA y borrador de contrato.
+
+## En curso 🔄
+
+- Nada.
+
+## Siguiente ⏭️
+
+1. Anthony revisa y aprueba las [decisiones](DECISIONES.md). La más importante es la D-01: construir con FastAPI o partir del código de Trufa.
+2. Leer el Decreto 462 completo con un abogado.
+3. S0 · Cimientos: proyecto, Docker Compose, migraciones y pruebas en la integración continua.
