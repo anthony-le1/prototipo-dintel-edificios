@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dintel — Administración de edificios</title>
+<meta name="description" content="Prototipo web de Dintel, sistema para administrar edificios y conjuntos. Un edificio en 3D enciende cada departamento cuando está al día. Permite revisar comprobantes de pago, calcular mora e intereses, preparar el informe mensual y ver la cuenta de un vecino. Diseño corporativo limpio en blanco, grafito y azul petróleo, con asistente de WhatsApp de demostración.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="cb"><div class="w"><button class="mk" type="button" data-v="resumen" aria-label="Dintel, ir al resumen"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M2 3h22v6H2z" fill="#0E5166"/><path d="M4 11h5v13H4zM17 11h5v13h-5z" fill="#12191F"/></svg>Dintel</button><nav class="nv" aria-label="Principal" id="nv"></nav><p class="ed">Edificio Mirador, 24 departamentos</p></div></header>
+<main>
+<section class="view" id="resumen"><div class="he"><div class="w"><div class="iz"><h1>El edificio,<br>al día y a la vista.</h1><div class="rc" id="rc"></div><div class="ley"><span><i style="background:#F2B766"></i>Al día</span><span><i style="background:#5F7383"></i>Debe este mes</span><span><i style="background:#D2453A"></i>En mora</span><span><i style="background:#3FA9C9"></i>En revisión</span></div></div><div class="esc" id="esc" role="img" aria-label="Edificio de seis pisos; cada departamento cambia de color según su estado de pago"><div class="gl" id="gl"></div></div></div></div>
+<div class="w dos"><div><h2>Pendiente hoy</h2><ul class="ta" id="ta"></ul></div><div class="un" id="un"></div></div></section>
+<section class="view pg" id="comprobantes"><div class="w"><h1>Comprobantes por revisar</h1><p class="nt" style="margin-top:8px">El sistema lee los datos; tú decides si el pago se registra.</p><div class="cm" id="cm"></div></div></section>
+<section class="view pg" id="mora"><div class="w"><div class="cz"><div><h1>Mora e intereses</h1><p class="nt" id="mt" style="margin-top:8px"></p></div><label class="cp" for="ts">Tasa anual de ejemplo (%)<input id="ts" type="number" min="0" max="40" step="0.01" inputmode="decimal"></label></div><table class="mr"><thead><tr><th>Departamento</th><th>Períodos</th><th class="d">Capital</th><th class="d">Interés</th><th>Etapa</th><th></th></tr></thead><tbody id="mb"></tbody></table>
+<div class="pq"><div><h3>Aviso</h3><p>Lleva períodos, capital, intereses y total. El vecino tiene 5 días para pagar, justificar o pedir un convenio.</p></div><div><h3>Respuesta</h3><p>La administración resuelve en otros 5 días. Con pago o convenio, levanta las restricciones en 24 horas.</p></div><div><h3>Límite</h3><p>Nunca se corta el agua potable ni se impide entrar a la vivienda o al parqueadero propio.</p></div></div><p class="nt" style="margin-top:24px">El interés corre por cada mes o fracción de mes, con la tasa activa vigente del Banco Central. Cada pago cubre primero los intereses. Resumen del Decreto 462; confírmalo con un abogado antes de aplicarlo.</p></div></section>
+<section class="view pg" id="informe"><div class="w if"><div class="hj" id="hj"></div><div class="la" id="la"></div></div></section>
+<section class="view pg" id="vecino"><div class="w ve" id="vv"></div></section>
+</main>
+<footer class="pf"><div class="w"><p>Prototipo con edificio, valores y pagos ficticios. La lectura de comprobantes es una simulación y nada se guarda en un servidor.</p></div></footer>
+<div class="vh" id="av" aria-live="polite"></div>
+<script src="js/agente-whatsapp.js"></script>
+<script src="js/app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/edificio.js"></script>
+</body>
+</html>

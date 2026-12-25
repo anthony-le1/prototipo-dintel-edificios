@@ -1,0 +1,85 @@
+var $=function(s){return document.querySelector(s)},$$=function(s){return [].slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+var ME=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],hoy=new Date();hoy.setHours(0,0,0,0);
+function per(k){return new Date(hoy.getFullYear(),hoy.getMonth()-k,1)}
+function mes(k){var d=per(k);return ME[d.getMonth()]+(d.getFullYear()!==hoy.getFullYear()?' '+d.getFullYear():'')}
+function vence(k){var d=per(k);return new Date(d.getFullYear(),d.getMonth(),10)}
+function dias(k){return Math.max(0,Math.round((hoy-vence(k))/864e5))}
+function fecha(d){return d.getDate()+' '+ME[d.getMonth()].slice(0,3)+' '+d.getFullYear()}
+function usd(n){return '$'+n.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+/* deben: meses pendientes, del más antiguo al actual (0 = este mes) */
+var ini={102:[0],104:[0],203:[3,2,1,0],302:[0],304:[0],402:[1,0],501:[0],503:[2,1,0],504:[0],601:[0],604:[1,0]};
+var S={v:'resumen',sel:203,tasa:6.88,com:0,solo:true,emi:0,et:{503:1},U:{},R:[
+{u:302,m:0,f:1,r:'0048213',n:'Alícuota 302'},{u:504,m:60,f:2,r:'0047790',n:'Dpto 504'},{u:0,m:0,f:1,r:'0048377',n:'Pago de diciembre'},{u:104,m:85,f:4,r:'0046902',n:'Alícuota 104',dup:1}],refs:['0046902']};
+for(var p=1;p<7;p++)for(var k=1;k<5;k++){var id=p*100+k;S.U[id]={a:k===1||k===4?85:72,d:(ini[id]||[]).slice(),fav:0,ip:{},h:[]}}
+S.U[504].a=78;
+var IDS=Object.keys(S.U).map(Number);
+function venc(u){return S.U[u].d.filter(function(k){return dias(k)>0})}
+function rev(u){return S.R.some(function(r){return r.u===u&&!r.dup})}
+function est(u){return rev(u)?'rev':!S.U[u].d.length?'ok':venc(u).length?(venc(u).length===1&&venc(u)[0]===0?'pen':'mora'):'pen'}
+/* La expensa del mes en curso se muestra como «por pagar»; desde la segunda vencida se trata como mora */
+function cap(u){return Math.max(0,S.U[u].d.length*S.U[u].a-S.U[u].fav)}
+function capV(u){return Math.max(0,venc(u).length*S.U[u].a-S.U[u].fav)}
+/* Interés por cada mes o fracción de mes desde el día siguiente al vencimiento, menos lo ya pagado */
+function cen(n){return Math.round(n*100)/100}
+function meses(k){return dias(k)?k+(hoy.getDate()>10?1:0):0}
+function intM(u,k){var x=S.U[u],c=x.a-(k===x.d[0]?x.fav:0);return Math.max(0,cen(c*S.tasa/1200*meses(k))-(x.ip[k]||0))}
+function inter(u){return cen(venc(u).reduce(function(t,k){return t+intM(u,k)},0))}
+function tot(u){return cen(cap(u)+inter(u))}
+function paga(u,m,r){var x=S.U[u];x.h.unshift({m:m,r:r});/* primero intereses, luego la alícuota más antigua */venc(u).forEach(function(k){var i=Math.min(m,intM(u,k));x.ip[k]=(x.ip[k]||0)+i;m=cen(m-i)});x.fav=cen(x.fav+m);while(x.d.length&&x.fav+.001>=x.a){x.d.shift();x.fav-=x.a}if(x.fav<.005)x.fav=0;if(!venc(u).length)delete S.et[u];S.refs.push(r)}
+S.R[0].m=tot(302);S.R[2].m=tot(601);
+var NE={ok:['Al día','v'],pen:['Debe este mes',''],mora:['En mora','r'],rev:['En revisión','p']};
+function chip(u){var e=NE[est(u)];return '<span class="ch '+e[1]+'">'+e[0]+'</span>'}
+function decir(t){$('#av').textContent=t}
+function moras(){return IDS.filter(function(u){return S.U[u].d.length>1&&venc(u).length})}
+function nav(){var n=S.R.length;$('#nv').innerHTML=[['resumen','Resumen'],['comprobantes','Pagos'],['mora','Mora'],['informe','Informe'],['vecino','Vecino']].map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(S.v===x[0]?' aria-current="page"':'')+'>'+x[1]+(x[0]==='comprobantes'&&n?'<sup aria-label="'+n+' pendientes">'+n+'</sup>':'')+'</button>'}).join('')}
+function resumen(){var tot=0,cob=0;IDS.forEach(function(u){var x=S.U[u];tot+=x.a;if(x.d.indexOf(0)<0)cob+=x.a;else if(x.d.length===1)cob+=x.fav});var pc=Math.round(cob/tot*100),m=moras(),n=S.R.length;
+ $('#rc').innerHTML='<b class="nm">'+usd(cob)+'</b><p>de '+usd(tot)+' en alícuotas de '+mes(0)+', '+pc+'%</p><div class="ba"><i style="width:'+pc+'%"></i></div>';
+ var px=new Date(hoy.getFullYear(),hoy.getMonth()+(hoy.getDate()>10||S.emi?1:0),10);
+ $('#ta').innerHTML='<li><b class="nm">'+n+'</b><p><b>'+(n===1?'Comprobante':'Comprobantes')+' por revisar</b>Leídos y listos para tu decisión</p><button class="btn" type="button" data-v="comprobantes">Revisar</button></li><li><b class="nm">'+m.length+'</b><p><b>Departamentos en mora</b>'+usd(m.reduce(function(a,u){return a+capV(u)},0))+' de capital vencido</p><button class="btn li" type="button" data-v="mora">Ver mora</button></li><li><b class="nm">'+Math.round((px-hoy)/864e5)+'</b><p><b>Días para el informe mensual</b>Se entrega hasta el '+px.getDate()+' de '+ME[px.getMonth()]+'</p><button class="btn li" type="button" data-v="informe">Preparar</button></li>';unidad();window.edif&&edif.pinta()}
+function unidad(){var u=S.sel,x=S.U[u];$('#un').innerHTML='<label class="cp" for="su">Departamento<select id="su">'+IDS.map(function(i){return '<option value="'+i+'"'+(i===u?' selected':'')+'>'+i+' · '+NE[est(i)][0]+'</option>'}).join('')+'</select></label><dl><div><dt>Estado</dt><dd>'+chip(u)+'</dd></div><div><dt>Alícuota mensual</dt><dd class="nm">'+usd(x.a)+'</dd></div><div><dt>Meses pendientes</dt><dd>'+(x.d.length?x.d.map(mes).join(', '):'Ninguno')+'</dd></div>'+(x.fav?'<div><dt>Abono a favor</dt><dd class="nm">'+usd(x.fav)+'</dd></div>':'')+''+(inter(u)?'<div><dt>Interés de mora</dt><dd class="nm">'+usd(inter(u))+'</dd></div>':'')+'<div><dt>Total por pagar</dt><dd class="nm">'+usd(tot(u))+'</dd></div></dl>'+(rev(u)?'<button class="btn" type="button" data-v="comprobantes">Ver su comprobante</button>':moras().indexOf(u)>=0?'<button class="btn" type="button" data-v="mora">Gestionar mora</button>':'');
+ $('#su').onchange=function(){elige(+this.value);$('#su').focus()}}
+function elige(u){S.sel=u;unidad();window.edif&&edif.pinta()}
+function compr(){var c=$('#cm');if(!S.R.length){c.style.display='block';c.innerHTML='<h2>Todo revisado</h2><p class="nt" style="margin:8px 0 20px">Cuando un vecino envíe un comprobante, aparecerá aquí.</p><button class="btn" type="button" data-v="resumen">Volver al resumen</button>';return}c.style.display='';
+ S.com=Math.min(S.com,S.R.length-1);var r=S.R[S.com],x=r.u&&S.U[r.u],d=new Date(+hoy-r.f*864e5),rep=S.refs.indexOf(r.r)>=0,deb=x?tot(r.u):0,falta=x&&r.m+.004<deb;
+ c.innerHTML='<div class="ls">'+S.R.map(function(q,i){return '<button type="button" data-c="'+i+'" aria-pressed="'+(i===S.com)+'"><b>'+(q.u?'Departamento '+q.u:'Sin identificar')+'</b><b class="nm">'+usd(q.m)+'</b><small>'+(S.refs.indexOf(q.r)>=0?'Referencia repetida':q.u&&q.m+.004<tot(q.u)?'Monto incompleto':q.u?'Cubre lo pendiente':'Falta elegir departamento')+'</small></button>'}).join('')+'</div>'+
+ '<div class="rv"><div class="pa"><h3>Transferencia realizada</h3><p class="mo nm">'+usd(r.m)+'</p><dl><div><dt>Fecha</dt><dd>'+fecha(d)+'</dd></div><div><dt>Referencia</dt><dd class="nm">'+esc(r.r)+'</dd></div><div><dt>Cuenta de destino</dt><dd>Edificio Mirador</dd></div><div><dt>Detalle</dt><dd>'+esc(r.n)+'</dd></div></dl></div>'+
+ '<div class="do"><h2>Lo que encontró el sistema</h2><ul class="vf"><li>Monto, fecha y referencia leídos</li>'+(rep?'<li class="x">Esta referencia ya se registró antes</li>':'<li>La referencia no se ha usado</li>')+(x?(falta?'<li class="x">Faltan '+usd(deb-r.m)+' para quedar al día</li>':'<li>El monto cubre '+(deb?'todo, con interés':'más de lo pendiente')+'</li>'):'<li class="x">No dice de qué departamento es</li>')+'</ul><label class="cp" for="cu">Departamento<select id="cu"><option value="0">Elegir</option>'+IDS.map(function(i){return '<option value="'+i+'"'+(i===r.u?' selected':'')+'>'+i+(S.U[i].d.length?' · debe '+usd(tot(i)):' · al día')+'</option>'}).join('')+'</select></label>'+(!r.u?'<p class="nt">Deben exactamente '+usd(r.m)+': '+(IDS.filter(function(i){return tot(i)===r.m&&S.U[i].d.length&&!rev(i)}).join(', ')||'ninguno')+'.</p>':'')+'<div class="ac"><button class="btn" type="button" id="ap"'+(rep||!r.u?' disabled':'')+'>'+(falta?'Registrar abono':'Registrar pago')+'</button><button class="btn li" type="button" id="rz">'+(rep?'Descartar repetido':'Rechazar')+'</button></div></div></div>';
+ $('#cu').onchange=function(){r.u=+this.value;todo();compr();$('#cu').focus()};
+ $('#ap').onclick=function(){S.R.splice(S.com,1);paga(r.u,r.m,r.r);S.sel=r.u;decir('Pago del departamento '+r.u+' registrado');todo();compr()};
+ $('#rz').onclick=function(){S.R.splice(S.com,1);decir('Comprobante descartado');todo();compr()}}
+$('#cm').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(b){S.com=+b.dataset.c;compr();$('[data-c="'+S.com+'"]').focus()}});
+var EN=['Sin aviso','Aviso enviado','Convenio en curso'],EC=['r','p','v'],EA=['Enviar aviso','Registrar convenio'];
+function mora(){var L=moras().sort(function(a,b){return capV(b)-capV(a)}),c=0,t=0;L.forEach(function(u){c+=capV(u);t+=inter(u)});$('#mt').innerHTML='Capital vencido <b class="nm">'+usd(c)+'</b> e interés <b class="nm">'+usd(t)+'</b> al '+fecha(hoy)+'.';if(document.activeElement!==$('#ts'))$('#ts').value=S.tasa;
+ $('#mb').innerHTML=L.map(function(u){var e=S.et[u]||0,v=venc(u);return '<tr><td data-l="Departamento"><b>'+u+'</b></td><td data-l="Períodos">'+v.length+': '+v.map(mes).join(', ')+'</td><td class="d nm" data-l="Capital">'+usd(capV(u))+'</td><td class="d nm" data-l="Interés">'+usd(inter(u))+'</td><td data-l="Etapa"><span class="ch '+EC[e]+'">'+EN[e]+'</span></td><td class="cc d">'+(e<2?'<button class="btn'+(e?' li':'')+'" type="button" data-m="'+u+'">'+EA[e]+'</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan="6">Nadie está en mora.</td></tr>'}
+$('#ts').oninput=function(){var n=parseFloat(this.value);if(n>=0&&n<=40){S.tasa=n;mora()}};
+$('#mb').onclick=function(e){var b=e.target.closest('[data-m]');if(!b)return;var u=b.dataset.m;S.et[u]=(S.et[u]||0)+1;decir('Departamento '+u+': '+EN[S.et[u]]);mora();var q=$('[data-m="'+u+'"]');q&&q.focus()};
+function filas(){return IDS.filter(function(u){return !S.solo||venc(u).length})}
+function informe(){var F=filas(),t=F.reduce(function(a,u){return a+capV(u)},0);
+ $('#hj').innerHTML='<div class="en"><div><h1>Estado de pago por departamento</h1><p class="nt" style="margin-top:6px">Edificio Mirador</p></div><p class="nt">Corte al '+fecha(hoy)+'</p></div><table><thead><tr><th>Código</th><th class="op">Cartera vencida</th><th>Expensas</th><th class="op">Período</th><th class="d">Capital</th></tr></thead><tbody>'+F.map(function(u){var v=venc(u);return '<tr><td><b>'+u+'</b></td><td class="op">'+(v.length?'Sí':'No')+'</td><td>'+v.length+'</td><td class="op">'+(v.length?(v.length>1?mes(v[0])+' a '+mes(v[v.length-1]):mes(v[0])):'Sin deuda')+'</td><td class="d nm">'+usd(capV(u))+'</td></tr>'}).join('')+'</tbody></table><p class="d nm" style="margin-top:18px;font-weight:600">Total vencido '+usd(t)+'</p>';
+ $('#la').innerHTML='<h2>Informe mensual</h2><p class="nt">Se prepara solo con los pagos registrados. Va por código, sin nombres ni celulares.</p><label class="sw" for="so"><input type="checkbox" id="so"'+(S.solo?' checked':'')+'><span>Mostrar solo los que deben</span></label><button class="btn" type="button" id="cpi">Copiar informe</button><button class="btn li" type="button" id="em"'+(S.emi?' disabled':'')+'>'+(S.emi?'Emitido hoy':'Marcar como emitido')+'</button><p class="nt">Antes de difundirlo, consulta con un abogado: la deuda por departamento puede identificar a una persona.</p>';
+ $('#so').onchange=function(){S.solo=this.checked;informe();$('#so').focus()};$('#em').onclick=function(){S.emi=1;informe();decir('Informe emitido')};
+ $('#cpi').onclick=function(){var b=this,x='Estado de pago por departamento. Edificio Mirador. Corte al '+fecha(hoy)+'\nCódigo\tVencidas\tCapital\n'+F.map(function(u){return u+'\t'+venc(u).length+'\t'+usd(capV(u))}).join('\n')+'\nTotal vencido\t\t'+usd(t);var ok=function(){b.textContent='Copiado'},no=function(){b.textContent='No se pudo copiar'};try{navigator.clipboard.writeText(x).then(ok,no)}catch(e){no()}}}
+var F0={m:'',r:'',e:''};
+function vecino(){var u=402,x=S.U[u],c=tot(u),rv=S.R.filter(function(r){return r.u===u})[0];
+ $('#vv').innerHTML='<div><h1>Departamento 402</h1><p class="sa nm">'+usd(c)+'</p><p style="font-size:1.125rem">'+chip(u)+' <span class="nt">'+(x.d.length?'Pendiente: '+x.d.map(mes).join(' y '):'Gracias por tu pago')+'</span></p><ul class="hs">'+x.d.slice().reverse().map(function(k){return '<li><span>Alícuota de '+mes(k)+'</span><span class="nm">'+usd(x.a)+'</span></li>'}).join('')+x.h.map(function(h){return '<li><span>Pago registrado, ref. '+esc(h.r)+'</span><span class="nm">−'+usd(h.m)+'</span></li>'}).join('')+'<li><span>Interés de mora a hoy</span><span class="nm">'+usd(inter(u))+'</span></li></ul><p class="nt" style="margin-top:18px">Cada vecino ve solo su departamento.</p></div>'+
+ (rv?'<div class="fo"><h2>Tu comprobante está en revisión</h2><p class="nt">'+usd(rv.m)+', referencia '+esc(rv.r)+'. Te avisaremos cuando la administración lo registre.</p><button class="btn li" type="button" data-v="comprobantes">Verlo como administración</button></div>':
+ '<form class="fo" id="fv" novalidate><h2>Enviar comprobante</h2><div class="g"><label class="cp" for="vm">Valor pagado<input id="vm" inputmode="decimal" autocomplete="off" value="'+esc(F0.m||(c?c.toFixed(2).replace('.',','):''))+'"></label><label class="cp" for="vr">Número de referencia<input id="vr" inputmode="numeric" autocomplete="off" maxlength="16" value="'+esc(F0.r)+'"></label></div><p class="nt">En el sistema final basta con la foto: el valor y la referencia se leen solos.</p><p class="er" id="ev" role="alert"></p><button class="btn" type="submit">Enviar a la administración</button></form>');
+ var f=$('#fv');if(!f)return;$('#vm').oninput=function(){F0.m=this.value;$('#ev').textContent=''};$('#vr').oninput=function(){F0.r=this.value;$('#ev').textContent=''};
+ f.onsubmit=function(e){e.preventDefault();var m=parseFloat($('#vm').value.replace(',','.')),r=$('#vr').value.trim();if(!(m>0&&m<10000)){$('#ev').textContent='Escribe el valor que pagaste.';$('#vm').focus();return}if(!/^\d{5,16}$/.test(r)){$('#ev').textContent='La referencia tiene entre 5 y 16 números.';$('#vr').focus();return}envia(m,r);vecino();decir('Comprobante enviado')}}
+function envia(m,r){S.R.unshift({u:402,m:Math.round(m*100)/100,f:0,r:r,n:'Alícuota 402'});S.com=0;F0={m:'',r:''};todo()}
+function todo(){nav();resumen()}
+function ir(v,q){var s=document.getElementById(v);if(!s||!s.classList.contains('view'))v='resumen';S.v=v;$$('.view').forEach(function(x){x.classList.toggle('on',x.id===v)});todo();({comprobantes:compr,mora:mora,informe:informe,vecino:vecino}[v]||function(){window.edif&&edif.mide()})();if(!q){try{history.replaceState(null,'','#'+v)}catch(e){}scrollTo(0,0)}}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(b)ir(b.dataset.v)});addEventListener('hashchange',function(){ir(location.hash.slice(1),1)});
+window.WA=agenteWA({marca:'Dintel',asis:'Asistente de Edificio Mirador',titulo:'¿Qué necesitas del edificio?',
+ops:[['saldo','doc','¿Cuánto debo?'],['pago','check','Enviar comprobante'],['conv','cal','Pedir un convenio'],['dano','tool','Reportar un daño'],['ubica','clock','Horario de administración']],
+nodos:{saldo:{t:function(){var u=402,c=tot(u);return c?'Tu departamento 402 tiene '+usd(c)+' por pagar, con interés: '+S.U[u].d.map(mes).join(' y ')+'.':'El departamento 402 está al día. Gracias.'},o:[['Enviar comprobante','pago'],['Pedir un convenio','conv']]},
+pago:{t:'Envía la foto de la transferencia. Para esta demostración uso un comprobante de ejemplo por el total pendiente.',o:function(){return cap(402)&&!rev(402)?[['Usar el ejemplo','pagoOk']]:[['Ver opciones','menu']]}},
+pagoOk:{t:function(){if(!cap(402)||rev(402))return 'Ya tienes un comprobante en revisión.';var m=tot(402);envia(m,'00'+(51000+S.refs.length*37));if(S.v==='comprobantes')compr();if(S.v==='vecino')vecino();return 'Leí '+usd(m)+' y la referencia. Quedó en revisión; te aviso cuando la administración lo registre.'}},
+conv:{t:'Claro. Dime en cuántas cuotas podrías pagar y la administración te responde dentro del plazo.',w:'Hola, quiero pedir un convenio de pago para mi departamento.'},
+dano:{t:'¿Qué pasó y en qué lugar? Si hay fuga de gas, fuego o alguien en riesgo, llama primero al ECU 911.',w:'Hola, quiero reportar un daño en el edificio.'},
+otro:{t:'Solo puedo darte información de tu propio departamento, desde el celular registrado.'},
+ubica:{t:'La administración atiende de lunes a viernes de 09:00 a 17:00.'}},
+kw:[[/otro|vecino|[1-6]0[13-4]|quien debe|moros/,'otro'],[/deb|saldo|cuanto|alicuota/,'saldo'],[/pag|transfer|comprob|deposit/,'pago'],[/conven|cuota|plazo/,'conv'],[/dan|fuga|rot|ascensor|luz|agua/,'dano'],[/hora|direc|atien/,'ubica']]});
+function arr(d){d=d||{};if(d.S)S=d.S;ir(d.S?S.v:(location.hash.slice(1)||'resumen'),1)}
+var hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(function(){return {S:JSON.parse(JSON.stringify(S))}});if(hot&&hot.ready)hot.ready(arr);else arr(hot&&hot.data);
