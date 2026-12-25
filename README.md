@@ -6,7 +6,7 @@ Administración de edificios y conjuntos: **estado de pago por departamento**, *
 
 ![Portada de Dintel](docs/portada.jpg)
 
-**Stack propuesto:** Python · FastAPI · PostgreSQL · n8n · Docker · HTMX
+**Stack:** Python · FastAPI · PostgreSQL · n8n · Docker · HTMX
 
 ## Contenido
 

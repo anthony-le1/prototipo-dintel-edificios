@@ -17,6 +17,6 @@
 
 ## Siguiente ⏭️
 
-1. Anthony revisa y aprueba las [decisiones](DECISIONES.md). La más importante es la D-01: construir con FastAPI o partir del código de Trufa.
+1. Anthony revisa y aprueba las demás [decisiones](DECISIONES.md). El stack (D-01) ya está aprobado: FastAPI, PostgreSQL y n8n.
 2. Leer el Decreto 462 completo con un abogado.
 3. S0 · Cimientos: proyecto, Docker Compose, migraciones y pruebas en la integración continua.

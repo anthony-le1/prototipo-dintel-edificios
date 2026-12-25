@@ -4,7 +4,7 @@ Son **propuestas** hasta que Anthony las confirme. Al aprobar una, cambia su est
 
 | # | Decisión | Motivo | Estado |
 |---|---|---|---|
-| D-01 | Python con FastAPI | Suma un stack distinto al portafolio y acerca el proyecto al análisis de datos | Propuesta |
+| D-01 | Python con FastAPI | Suma un stack distinto al portafolio y acerca el proyecto al análisis de datos | Aprobada 2026-12-25 |
 | D-02 | Jinja2 y HTMX, sin una aplicación aparte para las pantallas | Reutiliza el prototipo y consume menos memoria. Si las pantallas crecen, se evalúa React | Propuesta |
 | D-03 | `edificio_id` y RLS en todas las tablas desde el inicio | Añadirlo después obliga a migrar todo | Propuesta |
 | D-04 | Las reglas críticas viven en PostgreSQL | Una validación solo en pantalla se puede saltar | Propuesta |
@@ -22,10 +22,10 @@ Son **propuestas** hasta que Anthony las confirme. Al aprobar una, cambia su est
 
 | Opción | A favor | En contra |
 |---|---|---|
-| **FastAPI + PostgreSQL + n8n** (propuesta) | Aprendizaje nuevo y control total | Acceso, respaldos y servidor se construyen desde cero |
+| **FastAPI + PostgreSQL + n8n** (elegida) | Aprendizaje nuevo y control total | Acceso, respaldos y servidor se construyen desde cero |
 | Next.js + Supabase, como Trufa | Reutiliza acceso, auditoría y avisos ya probados; se termina antes | No aporta un stack nuevo |
 
-Si aparece un cliente con prisa, la segunda opción es la más segura.
+Anthony eligió la primera el 2026-12-25. Si aparece un cliente con prisa, se vuelve a revisar.
 
 ## Preguntas para el primer cliente
 
