@@ -34,6 +34,10 @@ Instrucciones para cualquier IA o persona que trabaje en este repositorio. Léel
 
 No se afirma que el sistema «cumple la ley» en textos comerciales. Eso lo confirma un abogado.
 
+## Antes de producción 🔒
+
+Si la tarea es desplegar, cargar datos reales o entregar a un cliente, lee primero `docs/ANTES-DE-PRODUCCION.md`. Si queda una casilla sin marcar, **detente y díselo a Anthony**. No la marques sin haberlo comprobado.
+
 ## Al terminar
 
 - Actualiza `docs/ESTADO.md`: qué quedó hecho y qué sigue.

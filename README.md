@@ -362,6 +362,7 @@ docs/                     Esta documentación
 | S5 · Informe y resumen 3D | Informe mensual y edificio con datos reales | Un informe emitido no cambia |
 | S6 · Avisos con n8n y WhatsApp | Recordatorios, saldo y envío de comprobantes | El agente no revela una deuda ajena |
 | S7 · Cierre | OWASP ZAP, accesibilidad, respaldo y manuales | Restaurar un respaldo funciona |
+| **Antes de producción** 🔒 | [Lista obligatoria de seguridad](docs/ANTES-DE-PRODUCCION.md) | Todas las casillas están marcadas, con fecha |
 
 **Este plan no ha empezado.** Se activa cuando Anthony apruebe las [decisiones](docs/DECISIONES.md). Hasta entonces solo se usan datos ficticios.
 

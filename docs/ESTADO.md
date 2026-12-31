@@ -15,6 +15,10 @@
 
 - Nada.
 
+## Antes de producción 🔒
+
+- [ ] Completar la [lista obligatoria de seguridad](ANTES-DE-PRODUCCION.md), incluido activar Dependabot. Sin ella no se cargan datos reales.
+
 ## Siguiente ⏭️
 
 1. Anthony revisa y aprueba las demás [decisiones](DECISIONES.md). El stack (D-01) ya está aprobado: FastAPI, PostgreSQL y n8n.
