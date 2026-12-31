@@ -2,7 +2,7 @@
 
 > Léelo al iniciar y actualízalo al terminar cada tarea. Lo marcado como hecho **existe y funciona**.
 
-**Última actualización:** 2026-12-25
+**Última actualización:** 2026-12-31
 **Fase actual:** cimientos escritos. La construcción no ha empezado.
 
 ## Hecho ✅
@@ -19,4 +19,4 @@
 
 1. Anthony revisa y aprueba las demás [decisiones](DECISIONES.md). El stack (D-01) ya está aprobado: FastAPI, PostgreSQL y n8n.
 2. Leer el Decreto 462 completo con un abogado.
-3. S0 · Cimientos: proyecto, Docker Compose, migraciones y pruebas en la integración continua.
+3. S0 · Cimientos: proyecto, Docker Compose según [Seguridad §8](SEGURIDAD.md#8-contenedores), migraciones y pruebas en la integración continua.

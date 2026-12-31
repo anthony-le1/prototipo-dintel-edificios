@@ -12,7 +12,7 @@ Instrucciones para cualquier IA o persona que trabaje en este repositorio. Léel
 |---|---|
 | Diseño, colores o animaciones | `README.md`, sección Diseño |
 | Base de datos | `docs/BASE-DE-DATOS.md` y `docs/sql/reglas.sql` |
-| n8n, WhatsApp o el servidor | `docs/SEGURIDAD.md` |
+| n8n, WhatsApp, Docker o el servidor | `docs/SEGURIDAD.md` |
 | Datos de personas, formularios o avisos | `docs/CUMPLIMIENTO.md` |
 | Lectura de comprobantes o un modelo de IA | `docs/IA.md` |
 | Una decisión ya tomada | `docs/DECISIONES.md` |

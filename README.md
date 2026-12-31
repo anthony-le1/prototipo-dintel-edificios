@@ -346,7 +346,7 @@ app/
 migraciones/              Alembic
 pruebas/                  pytest y SQL
 n8n/flujos/               Flujos exportados, sin credenciales
-compose.yaml · Caddyfile
+Dockerfile · .dockerignore · compose.yaml · Caddyfile
 docs/                     Esta documentación
 ```
 

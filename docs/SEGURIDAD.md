@@ -69,5 +69,34 @@ Son los plazos de los artículos 43 y 46 de la [LOPDP](https://procuraduria.utpl
 - [ ] n8n no responde desde internet.
 - [ ] Con n8n apagado, el sistema atiende; al volver, cada aviso sale una sola vez.
 - [ ] No aparecen datos personales en los registros.
+- [ ] La aplicación no corre como `root` y el historial de la imagen no contiene secretos.
+- [ ] Desde otra red solo responden los puertos 80 y 443, y SSH si no pasa por VPN.
+- [ ] n8n no puede conectarse a PostgreSQL.
 - [ ] Restauración de respaldo probada.
 - [ ] OWASP ZAP y `pip-audit` sin hallazgos altos.
+
+## 8. Contenedores
+
+Se aplica en la S0, al crear `Dockerfile`, `.dockerignore` y `compose.yaml`.
+
+**Imagen de la aplicación**
+
+- Construcción en dos etapas: una instala dependencias y la final lleva solo lo necesario para ejecutar.
+- La aplicación corre con un usuario propio, nunca como `root`.
+- Versiones fijas en todas las imágenes, incluida n8n. Nunca `latest`: una actualización sorpresa puede dañar datos.
+- `.dockerignore` excluye `.env`, `.git`, `docs/`, `respaldos/` y `n8n/datos/`.
+- Ningún secreto en el `Dockerfile` ni en `build-args`: pueden quedar en el historial de la imagen. Se entregan al arrancar.
+
+**Redes y puertos**
+
+- Solo Caddy publica puertos: 80 y 443.
+- **Los puertos que publica Docker pueden saltarse el cortafuegos `ufw`.** Por eso PostgreSQL y la aplicación no llevan `ports:`. n8n se publica solo en `127.0.0.1`, para entrar por el túnel.
+- Dos redes separadas: una une la aplicación con PostgreSQL y otra con n8n. Así n8n no alcanza la base aunque alguien entre en él.
+
+**Datos y continuidad**
+
+- PostgreSQL, n8n, los archivos subidos y los certificados de Caddy van en volúmenes con nombre. `docker compose down -v` los borra: no se usa en el servidor.
+- **`N8N_ENCRYPTION_KEY` se define desde el primer arranque** y se guarda fuera del servidor, igual que la clave de los respaldos. Sin ella, las credenciales de n8n no se recuperan.
+- Cada servicio tiene `healthcheck`, reinicio automático y límite de memoria.
+- Los registros rotan por tamaño, para que no llenen el disco.
+- Las migraciones corren como un paso aparte, después de un respaldo, y no al arrancar la aplicación.
